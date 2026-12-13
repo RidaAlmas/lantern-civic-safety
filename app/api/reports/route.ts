@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { combine } from "@/lib/classify";
 import { AREAS, load, save, Report } from "@/lib/store";
 export const dynamic = "force-dynamic";
-export async function GET() { return NextResponse.json(await load()); }
+// Public list: never include the reporter's free text, role, type or anonymity flag.
+export async function GET() { return NextResponse.json((await load()).map(({ text, role, kind, anonymous, ...pub }) => pub)); }
 export async function POST(req: Request) {
   const b = await req.json();
   const reports = await load();
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   if (!ticket) return NextResponse.json({ ok: false, message: "This doesn't look like a safety report. Describe lighting, harassment or an isolated street." }, { status: 422 });
   const incident = ["harassment", "stalking", "groping", "transport"].includes(kind); // personal incidents are never merged
   const dup = incident ? undefined : reports.find((r) => r.area === area && r.status !== "closed" && r.ticket.fix === ticket.fix);
-  if (dup) return NextResponse.json({ ok: true, duplicate: dup, ticket });
+  if (dup) return NextResponse.json({ ok: true, duplicate: true, ticket });
   const r: Report = { id: crypto.randomUUID(), area, ward: AREAS[area].ward, text, anonymous: b.anonymous !== false, createdAt: new Date().toISOString(), confirmations: 1, status: "open", ticket, kind: kind || undefined, role: b.role === "witnessed" ? "witnessed" : "experienced" };
   await save([r, ...reports]);
   return NextResponse.json({ ok: true, report: r, ticket });
