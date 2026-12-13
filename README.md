@@ -1,30 +1,47 @@
 # Lantern
-Lantern is a civic accountability and bystander platform for safer streets. Runs with no API keys.
 
-## Run
+A civic accountability and bystander platform for safer streets, built women-first.
+Women report problems and get support. Authorities are held to account. Bystanders learn how to step up safely.
+
+**Live demo:** _add your Vercel link here_
+
+## Features
+- **Report:** choose "I experienced this" or "I witnessed this", pick what happened, add details in English, Hindi, Telugu or a mix. Reports can be anonymous.
+- **Map:** open problems and safe spaces on an OpenStreetMap map. "I see this too" confirms an existing report instead of duplicating it.
+- **Fix verification:** a ticket closes only after residents confirm the fix works. If they say it still fails, it reopens.
+- **Ward dashboard:** unresolved issues, days open and the oldest problems by ward.
+- **Safety:** 112 and 181 call buttons, trusted contacts, trip sharing, and community-listed safe spaces (women-friendly label).
+- **Support:** general steps to follow after harassment.
+- **Allies:** guidance for bystanders that puts the woman's choices first.
+- **Languages:** English, Telugu and Hindi.
+
+## Tech
+Next.js 15 (App Router), TypeScript, Leaflet and OpenStreetMap, Supabase (Postgres) for storage, deployed on Vercel.
+The classifier is rule-based (keywords plus the incident type chosen by the user). It is built to be swapped for an LLM later.
+
+## Run locally
     npm install
     npm run dev      # http://localhost:3000
+With no settings it stores data in local JSON files, with sample data.
 
-Reports are stored in data/reports.json (created on first run, sample data included).
+## Deploy
+1. Supabase: create a project and run `supabase.sql` in the SQL Editor.
+2. Vercel: import this repo and add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as environment variables.
+Never commit real keys. See `.env.example`.
 
-## Where things live
-- lib/classify.ts: rule-based report classifier. Replace classify() with an LLM call later (same Ticket shape).
-- lib/store.ts: JSON file storage. Replace with Supabase later.
-- app/api/reports/route.ts: create report, "I see this too", duplicate check.
-- app/page.tsx: Map, Safety, Report, Step up, Wards screens.
+## Privacy choices
+- Trusted contacts and trips are stored only in the user's browser. The user sends any message herself.
+- The map shows area-level problems only. No one's live location is shown or stored.
+- Reports can be anonymous.
 
 ## Known limits
-Keyword classifier only; area is picked from a list; helpline numbers should be tested before presenting.
+- Keyword classifier only, not yet measured for accuracy. Areas are picked from a fixed list with placeholder coordinates.
+- Votes are limited per browser only. There are no accounts, so a determined person could vote more than once.
+- Trip sharing works only while the page is open and does not alert anyone automatically.
+- Storage is a simple key-value table, so simultaneous writes can overwrite each other.
+- Safe spaces are "community-listed" until someone verifies them with a visit.
+- The Support text is general information, not legal advice, and needs review by a women's legal-aid group. Telugu and Hindi translations of the new screens are still to do.
+- Helpline numbers should be tested before use.
 
-## Deploy (Vercel + Supabase)
-1. Supabase: create a project, run supabase.sql in the SQL Editor.
-2. Push this folder to GitHub.
-3. Vercel: import the repo, add SUPABASE_URL and SUPABASE_SECRET_KEY as environment variables, deploy.
-
-## Limits
-Storage is a simple key-value table, so two people writing at the exact same moment can overwrite each other. Fine for a demo; a production version should use proper tables.
-
-## Women-first features
-- Report form: "I experienced this / I witnessed this" and incident types.
-- Trusted contacts and trip sharing: stored only in the browser; the user sends the SMS/WhatsApp message herself. No live tracking, no automatic alerts (future scope, needs a server and notifications).
-- Support screen: after-harassment steps. General information only. Get it reviewed by a women's legal-aid group, then translate to Telugu and Hindi (currently English only).
+## Future scope
+Live trip tracking with notifications, voice reports, an LLM classifier, proper user accounts and verification, and measured accuracy on a labelled test set.
