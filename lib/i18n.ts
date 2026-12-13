@@ -50,6 +50,8 @@ const D: Record<string, [string, string?, string?]> = {
   contactsT: ["Trusted contacts", "నమ్మకమైన వ్యక్తులు", "भरोसेमंद संपर्क"], addC: ["Add", "చేర్చండి", "जोड़ें"], phone: ["Phone number", "ఫోన్ నంబర్", "फ़ोन नंबर"],
   tripNote: ["Works while this page is open. It can’t alert anyone by itself yet, you send the message.", "ఈ పేజీ తెరిచి ఉన్నంతవరకే పనిచేస్తుంది. ఇది ఆటోమేటిక్‌గా ఎవరినీ హెచ్చరించదు, సందేశం మీరే పంపాలి.", "यह पेज खुला रहने तक काम करता है। यह अपने आप किसी को अलर्ट नहीं करता, संदेश आपको भेजना होगा।"],
   contactNote: ["Saved only on this phone. Never sent to our server.", "ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతుంది. మా సర్వర్‌కు పంపబడదు.", "सिर्फ़ इस फ़ोन में सेव होता है। हमारे सर्वर पर नहीं भेजा जाता।"],
+  noSpaces: ["No verified safe spaces listed yet."],
+  spacesRule: ["Only places checked by Lantern or partner organisations are listed."],
 };
 export function tr(lang: Lang, k: string, v: Record<string, string | number> = {}) {
   const i = lang === "te" ? 1 : lang === "hi" ? 2 : 0;

@@ -24,13 +24,13 @@ export default function App() {
   const [tab, setTab] = useState("Map");
   const [rs, setRs] = useState<R[]>([]);
   const [sp, setSp] = useState<S[]>([]);
+  const [demo, setDemo] = useState(false);
   const t: T = (k, v) => tr(lang, k, v);
   const load = () => fetch("/api/reports").then((r) => r.json()).then(setRs);
   const loadSp = () => fetch("/api/spaces?all=1").then((r) => r.json()).then(setSp);
-  useEffect(() => { load(); loadSp(); try { const l = localStorage.getItem("lang"); if (l === "te" || l === "hi" || l === "en") setLang(l); } catch {} }, []);
+  useEffect(() => { load(); loadSp(); fetch("/api/config").then((r) => r.json()).then((j) => setDemo(!!j.demo)).catch(() => {}); try { const l = localStorage.getItem("lang"); if (l === "te" || l === "hi" || l === "en") setLang(l); } catch {} }, []);
   const pick = (l: Lang) => { setLang(l); try { localStorage.setItem("lang", l); } catch {} };
   const act = async (b: object) => { await fetch("/api/reports", { method: "POST", body: JSON.stringify(b) }); load(); };
-  const actSp = async (b: object) => { await fetch("/api/spaces", { method: "POST", body: JSON.stringify(b) }); loadSp(); };
   const pub = sp.filter((s) => s.status !== "pending");
   return (
     <Ctx.Provider value={t}>
@@ -39,11 +39,11 @@ export default function App() {
           {LANGS.map((l) => <button key={l.id} className={l.id === lang ? "" : "ghost"} style={{ minHeight: 40, padding: "0 14px", borderRadius: 20, fontSize: 14 }} onClick={() => pick(l.id)}>{l.label}</button>)}
         </div>
         {tab === "Map" && <MapView rs={rs} spaces={pub} confirm={(id: string) => act({ confirm: id })} act={act} go={setTab} />}
-        {tab === "Safety" && <Safety spaces={pub} add={actSp} />}
+        {tab === "Safety" && <Safety spaces={pub} />}
         {tab === "Report" && <Report done={load} />}
         {tab === "Support" && <Support t={t} go={setTab} />}
         {tab === "Step up" && <StepUp />}
-        {tab === "Wards" && <Wards rs={rs} act={act} pending={sp.filter((s) => s.status === "pending")} verify={(id: string) => actSp({ verify: id })} />}
+        {tab === "Wards" && <Wards rs={rs} act={act} demo={demo} />}
         <nav><div>{TABS.map(([id, k]) => <button key={id} className={id === tab ? "on" : ""} onClick={() => setTab(id)}>{t(k)}</button>)}</div></nav>
       </main>
     </Ctx.Provider>
@@ -107,23 +107,15 @@ function Report({ done }: { done: () => void }) {
   </>);
 }
 
-function Safety({ spaces, add }: { spaces: S[]; add: (b: object) => void }) {
+function Safety({ spaces }: { spaces: S[] }) {
   const t = useT();
-  const [f, setF] = useState({ name: "", kind: "Shop", area: Object.keys(POS)[0], hours: "", wf: false }); const [sent, setSent] = useState(false);
-  const inp = { width: "100%", padding: 12, borderRadius: 12, border: "1px solid var(--line)", background: "var(--bg)", color: "var(--ink)", font: "16px system-ui" } as const;
   return (<><h1>{t("tabSafety")}</h1><p>{t("sSub")}</p>
     <a className="sos fill" href="tel:112">{t("call112")}</a><a className="sos" href="tel:181">{t("call181")}</a>
     <SafetyTools t={t} />
     <h2>{t("spaces")}</h2><p>{t("spacesSub")}</p>
+    {spaces.length === 0 && <p>{t("noSpaces")}</p>}
     {spaces.map((s) => <div className="card" key={s.id}><b>{s.name}</b><p>{s.kind}, {s.area}. {s.hours}. {s.womenFriendly ? t("wf") + " " : ""}{s.status === "verified" ? t("verified") : t("listed")}</p></div>)}
-    <div className="card"><b>{t("runShop")}</b><p>{t("runSub")}</p>
-      <label htmlFor="sn"><b>{t("name")}</b></label><input id="sn" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={inp} />
-      <label htmlFor="sk"><b>{t("type")}</b></label><select id="sk" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
-      <label htmlFor="sa"><b>{t("area")}</b></label><select id="sa" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{Object.keys(POS).map((a) => <option key={a}>{a}</option>)}</select>
-      <label htmlFor="sh"><b>{t("hours")}</b></label><input id="sh" value={f.hours} onChange={(e) => setF({ ...f, hours: e.target.value })} placeholder={t("hoursPh")} style={inp} />
-      <label style={{ display: "block", marginTop: 8 }}><input type="checkbox" checked={f.wf} onChange={(e) => setF({ ...f, wf: e.target.checked })} /> {t("wfLabel")}</label>
-      <button style={{ width: "100%", marginTop: 12 }} disabled={f.name.trim().length < 2} onClick={() => { add({ add: { ...f, womenFriendly: f.wf } }); setSent(true); setF({ ...f, name: "", hours: "" }); }}>{t("volunteer")}</button>
-      {sent && <p role="status" style={{ marginTop: 8 }}>{t("volThanks")}</p>}</div></>);
+    <p>{t("spacesRule")}</p></>);
 }
 
 function StepUp() {
@@ -132,7 +124,7 @@ function StepUp() {
     <h2>{t("suH")}</h2>{[1, 2, 3, 4].map((n) => <div className="card" key={n}><b>{t("g" + n + "t")}</b><p>{t("g" + n)}</p></div>)}</>);
 }
 
-function Wards({ rs, act, pending, verify }: { rs: R[]; act: (b: object) => void; pending: S[]; verify: (id: string) => void }) {
+function Wards({ rs, act, demo }: { rs: R[]; act: (b: object) => void; demo: boolean }) {
   const t = useT();
   const open = rs.filter((r) => r.status !== "closed");
   const closed = rs.filter((r) => r.status === "closed").length;
@@ -144,8 +136,6 @@ function Wards({ rs, act, pending, verify }: { rs: R[]; act: (b: object) => void
     <div className="card"><table><caption style={{ textAlign: "left", fontWeight: 700 }}>{t("wByOld")}</caption>
       <thead><tr><th>{t("wardCol")}</th><th>{t("openCol")}</th><th>{t("oldestCol")}</th></tr></thead>
       <tbody>{wards.map((x) => <tr key={x.w}><td>{x.w}</td><td>{x.n}</td><td>{t("daysU", { d: x.oldest })}</td></tr>)}</tbody></table></div>
-    <h2>Demo: ward team</h2><p>Pretend to be the ward team. Residents then confirm on the Map screen.</p>
-    {open.filter((r) => r.status === "open").map((r) => <div className="card" key={r.id}><b>{r.area}</b><button className="ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => act({ markFixed: r.id })}>Mark as fixed</button></div>)}
-    <h2>Demo: safe space requests</h2>{pending.length === 0 && <p>No requests waiting.</p>}
-    {pending.map((s) => <div className="card" key={s.id}><b>{s.name}</b><p>{s.kind}, {s.area}</p><button className="ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => verify(s.id)}>Mark verified after visit</button></div>)}</>);
+    {demo && <><h2>Demo: ward team</h2><p>Pretend to be the ward team. Residents then confirm on the Map screen.</p>
+      {open.filter((r) => r.status === "open").map((r) => <div className="card" key={r.id}><b>{r.area}</b><button className="ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => act({ markFixed: r.id })}>Mark as fixed</button></div>)}</>}</>);
 }

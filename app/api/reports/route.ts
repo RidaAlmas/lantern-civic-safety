@@ -11,7 +11,8 @@ export async function POST(req: Request) {
     if (r) r.confirmations += 1;
     await save(reports); return NextResponse.json({ ok: true });
   }
-  if (b.markFixed) { // demo: the ward team claims a fix
+  if (b.markFixed) { // demo only: a real ward team would sign in
+    if (process.env.ALLOW_DEMO_ADMIN !== "true") return NextResponse.json({ ok: false }, { status: 403 });
     const r = reports.find((x) => x.id === b.markFixed);
     if (r && r.status === "open") { r.status = "claimed_fixed"; r.yes = 0; r.no = 0; }
     await save(reports); return NextResponse.json({ ok: true });
