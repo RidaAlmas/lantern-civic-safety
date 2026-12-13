@@ -1,15 +1,18 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import LiveMap from "@/components/LiveMap";
+import SafetyTools from "@/components/SafetyTools";
+import Support from "@/components/Support";
 import { AREAS } from "@/lib/store-areas";
 import { Lang, LANGS, tr } from "@/lib/i18n";
 
 type R = { id: string; area: string; ward: string; text: string; createdAt: string; confirmations: number; status: string; yes?: number; no?: number; reopened?: number; ticket: { gaps?: string[]; fix: string; severity: number; urgency: string; summary: string } };
-type S = { id: string; name: string; kind: string; area: string; lat: number; lng: number; hours: string; status: string };
+type S = { id: string; name: string; kind: string; area: string; lat: number; lng: number; hours: string; womenFriendly?: boolean; status: string };
+const RKINDS = ["harassment", "stalking", "groping", "transport", "lighting", "isolated", "other"];
 const POS = AREAS;
 const KINDS = ["Shop", "Pharmacy", "Cafe", "Campus", "Other"];
 const days = (d: string) => Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 864e5));
-const TABS: [string, string][] = [["Map", "tabMap"], ["Safety", "tabSafety"], ["Report", "tabReport"], ["Step up", "tabStepUp"], ["Wards", "tabWards"]];
+const TABS: [string, string][] = [["Map", "tabMap"], ["Safety", "tabSafety"], ["Report", "tabReport"], ["Support", "tabSupport"], ["Step up", "tabStepUp"], ["Wards", "tabWards"]];
 const GAPKEY: Record<string, string> = { lighting_gap: "gapLight", surveillance_gap: "gapSec", bystander_vacuum: "gapIso" };
 type T = (k: string, v?: Record<string, string | number>) => string;
 const Ctx = createContext<T>((k) => k);
@@ -38,6 +41,7 @@ export default function App() {
         {tab === "Map" && <MapView rs={rs} spaces={pub} confirm={(id: string) => act({ confirm: id })} act={act} go={setTab} />}
         {tab === "Safety" && <Safety spaces={pub} add={actSp} />}
         {tab === "Report" && <Report done={load} />}
+        {tab === "Support" && <Support t={t} go={setTab} />}
         {tab === "Step up" && <StepUp />}
         {tab === "Wards" && <Wards rs={rs} act={act} pending={sp.filter((s) => s.status === "pending")} verify={(id: string) => actSp({ verify: id })} />}
         <nav><div>{TABS.map(([id, k]) => <button key={id} className={id === tab ? "on" : ""} onClick={() => setTab(id)}>{t(k)}</button>)}</div></nav>
@@ -74,49 +78,57 @@ function Report({ done }: { done: () => void }) {
   const t = useT();
   const [text, setText] = useState(""); const [area, setArea] = useState("Market back lane");
   const [anon, setAnon] = useState(true); const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState("experienced"); const [kind, setKind] = useState("");
   const [res, setRes] = useState<{ k: string; gaps?: string[] } | null>(null);
   const send = async () => {
     setBusy(true); setRes(null);
-    const r = await fetch("/api/reports", { method: "POST", body: JSON.stringify({ text, area, anonymous: anon }) });
+    const r = await fetch("/api/reports", { method: "POST", body: JSON.stringify({ text, area, anonymous: anon, role, kind }) });
     const j = await r.json(); setBusy(false);
     if (!j.ok) return setRes({ k: "notSafety" });
     setRes(j.duplicate ? { k: "dup" } : { k: "thanks", gaps: j.ticket?.gaps });
-    setText(""); done();
+    setText(""); setKind(""); done();
   };
   return (<>
     <h1>{t("rTitle")}</h1><p>{t("rSub")}</p>
-    <label htmlFor="t"><b>{t("yourReport")}</b></label>
-    <textarea id="t" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("ph")} />
+    <fieldset style={{ border: 0, padding: 0 }}><legend><b>{t("reportAs")}</b></legend>
+      <label><input type="radio" name="role" checked={role === "experienced"} onChange={() => setRole("experienced")} /> {t("roleExp")}</label><br />
+      <label><input type="radio" name="role" checked={role === "witnessed"} onChange={() => setRole("witnessed")} /> {t("roleWit")}</label></fieldset>
+    <label htmlFor="k"><b>{t("kindQ")}</b></label>
+    <select id="k" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">-</option>{RKINDS.map((k) => <option key={k} value={k}>{t("k_" + k)}</option>)}</select>
+    <label htmlFor="t"><b>{t("details")}</b></label>
+    <textarea id="t" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("ph")} />
     <label htmlFor="a"><b>{t("where")}</b></label>
     <select id="a" value={area} onChange={(e) => setArea(e.target.value)}>{Object.keys(POS).map((a) => <option key={a}>{a}</option>)}</select>
-    <fieldset style={{ border: 0, padding: 0 }}><legend><b>{t("reportAs")}</b></legend>
-      <label><input type="radio" checked={anon} onChange={() => setAnon(true)} /> {t("anon")}</label><br />
-      <label><input type="radio" checked={!anon} onChange={() => setAnon(false)} /> {t("named")}</label></fieldset>
-    <button disabled={busy || !text.trim()} onClick={send}>{busy ? t("sending") : t("send")}</button>
+    <fieldset style={{ border: 0, padding: 0 }}>
+      <label><input type="radio" name="anon" checked={anon} onChange={() => setAnon(true)} /> {t("anon")}</label><br />
+      <label><input type="radio" name="anon" checked={!anon} onChange={() => setAnon(false)} /> {t("named")}</label></fieldset>
+    <button disabled={busy || (!text.trim() && !kind)} onClick={send}>{busy ? t("sending") : t("send")}</button>
     {res && <div className="card" role="status">{res.k === "thanks" ? t("thanks", { s: summary(t, res.gaps) }) : t(res.k)}</div>}
   </>);
 }
 
 function Safety({ spaces, add }: { spaces: S[]; add: (b: object) => void }) {
   const t = useT();
-  const [f, setF] = useState({ name: "", kind: "Shop", area: Object.keys(POS)[0], hours: "" }); const [sent, setSent] = useState(false);
+  const [f, setF] = useState({ name: "", kind: "Shop", area: Object.keys(POS)[0], hours: "", wf: false }); const [sent, setSent] = useState(false);
   const inp = { width: "100%", padding: 12, borderRadius: 12, border: "1px solid var(--line)", background: "var(--bg)", color: "var(--ink)", font: "16px system-ui" } as const;
   return (<><h1>{t("tabSafety")}</h1><p>{t("sSub")}</p>
     <a className="sos fill" href="tel:112">{t("call112")}</a><a className="sos" href="tel:181">{t("call181")}</a>
+    <SafetyTools t={t} />
     <h2>{t("spaces")}</h2><p>{t("spacesSub")}</p>
-    {spaces.map((s) => <div className="card" key={s.id}><b>{s.name}</b><p>{s.kind}, {s.area}. {s.hours}. {s.status === "verified" ? t("verified") : t("listed")}</p></div>)}
+    {spaces.map((s) => <div className="card" key={s.id}><b>{s.name}</b><p>{s.kind}, {s.area}. {s.hours}. {s.womenFriendly ? t("wf") + " " : ""}{s.status === "verified" ? t("verified") : t("listed")}</p></div>)}
     <div className="card"><b>{t("runShop")}</b><p>{t("runSub")}</p>
       <label htmlFor="sn"><b>{t("name")}</b></label><input id="sn" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={inp} />
       <label htmlFor="sk"><b>{t("type")}</b></label><select id="sk" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
       <label htmlFor="sa"><b>{t("area")}</b></label><select id="sa" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{Object.keys(POS).map((a) => <option key={a}>{a}</option>)}</select>
       <label htmlFor="sh"><b>{t("hours")}</b></label><input id="sh" value={f.hours} onChange={(e) => setF({ ...f, hours: e.target.value })} placeholder={t("hoursPh")} style={inp} />
-      <button style={{ width: "100%", marginTop: 12 }} disabled={f.name.trim().length < 2} onClick={() => { add({ add: f }); setSent(true); setF({ ...f, name: "", hours: "" }); }}>{t("volunteer")}</button>
+      <label style={{ display: "block", marginTop: 8 }}><input type="checkbox" checked={f.wf} onChange={(e) => setF({ ...f, wf: e.target.checked })} /> {t("wfLabel")}</label>
+      <button style={{ width: "100%", marginTop: 12 }} disabled={f.name.trim().length < 2} onClick={() => { add({ add: { ...f, womenFriendly: f.wf } }); setSent(true); setF({ ...f, name: "", hours: "" }); }}>{t("volunteer")}</button>
       {sent && <p role="status" style={{ marginTop: 8 }}>{t("volThanks")}</p>}</div></>);
 }
 
 function StepUp() {
   const t = useT();
-  return (<><h1>{t("tabStepUp")}</h1><p>{t("suSub")}</p>
+  return (<><h1>{t("allyTitle")}</h1><p>{t("suSub")}</p>
     <h2>{t("suH")}</h2>{[1, 2, 3, 4].map((n) => <div className="card" key={n}><b>{t("g" + n + "t")}</b><p>{t("g" + n)}</p></div>)}</>);
 }
 

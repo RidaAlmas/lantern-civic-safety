@@ -22,3 +22,17 @@ export function classify(text: string): Ticket | null {
   return { gaps, fix, severity: Math.round(severity * 100) / 100, urgency: severity > 0.75 ? "critical" : severity > 0.5 ? "medium" : "low",
     summary: "Reported: " + gaps.map((g) => label[g]).join(", ") + "." };
 }
+
+// User-chosen incident type, combined with keyword detection from the text.
+export const KIND_RULES: Record<string, { gaps: Ticket["gaps"]; s: number }> = {
+  harassment: { gaps: ["surveillance_gap"], s: 0.6 }, stalking: { gaps: ["surveillance_gap"], s: 0.8 }, groping: { gaps: ["surveillance_gap"], s: 0.9 },
+  transport: { gaps: ["surveillance_gap", "bystander_vacuum"], s: 0.65 }, lighting: { gaps: ["lighting_gap"], s: 0.5 }, isolated: { gaps: ["bystander_vacuum"], s: 0.5 }, other: { gaps: ["surveillance_gap"], s: 0.4 },
+};
+export function combine(text: string, kind: string): Ticket | null {
+  const base = text ? classify(text) : null; const k = KIND_RULES[kind];
+  if (!base && !k) return null;
+  const gaps = [...new Set([...(base?.gaps ?? []), ...(k?.gaps ?? [])])] as Ticket["gaps"];
+  const severity = Math.max(base?.severity ?? 0, k?.s ?? 0);
+  const fix = gaps.includes("lighting_gap") ? "install_streetlight" : gaps.includes("surveillance_gap") ? "deploy_patrol_cctv" : "mobilize_bystander_allies";
+  return { gaps, fix, severity, urgency: severity > 0.75 ? "critical" : severity > 0.5 ? "medium" : "low", summary: "Reported: " + gaps.join(", ") + "." };
+}

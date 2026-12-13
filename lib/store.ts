@@ -2,7 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { Ticket } from "./classify";
 import { kvGet, kvSet } from "./kv";
-export type Report = { id: string; area: string; ward: string; text: string; anonymous: boolean; createdAt: string; confirmations: number; status: "open" | "claimed_fixed" | "closed"; yes?: number; no?: number; reopened?: number; closedAt?: string; ticket: Ticket };
+export type Report = { id: string; area: string; ward: string; text: string; anonymous: boolean; createdAt: string; confirmations: number; status: "open" | "claimed_fixed" | "closed"; kind?: string; role?: string; yes?: number; no?: number; reopened?: number; closedAt?: string; ticket: Ticket };
 export const AREAS: Record<string, { ward: string; lat: number; lng: number }> = { // placeholder coordinates near VNR VJIET: replace with real spots
   "Market back lane": { ward: "Ward A", lat: 17.5376, lng: 78.3846 }, "Bus stop": { ward: "Ward B", lat: 17.5412, lng: 78.388 }, "College gate": { ward: "Ward C", lat: 17.5395, lng: 78.382 },
 };
@@ -16,7 +16,7 @@ const SEED: Report[] = [ // sample data only
 export async function load(): Promise<Report[]> { return kvGet("reports", SEED); }
 export async function save(r: Report[]) { await kvSet("reports", r); }
 
-export type Space = { id: string; name: string; kind: string; area: string; lat: number; lng: number; hours: string; status: "pending" | "listed" | "verified" };
+export type Space = { id: string; name: string; kind: string; area: string; lat: number; lng: number; hours: string; womenFriendly?: boolean; status: "pending" | "listed" | "verified" };
 export const KINDS = ["Shop", "Pharmacy", "Cafe", "Campus", "Other"];
 const SFILE = path.join(process.cwd(), "data", "spaces.json");
 const SEED_SPACES: Space[] = [ // sample data only

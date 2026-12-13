@@ -23,3 +23,8 @@ Keyword classifier only; area is picked from a list; helpline numbers should be 
 
 ## Limits
 Storage is a simple key-value table, so two people writing at the exact same moment can overwrite each other. Fine for a demo; a production version should use proper tables.
+
+## Women-first features
+- Report form: "I experienced this / I witnessed this" and incident types.
+- Trusted contacts and trip sharing: stored only in the browser; the user sends the SMS/WhatsApp message herself. No live tracking, no automatic alerts (future scope, needs a server and notifications).
+- Support screen: after-harassment steps. General information only. Get it reviewed by a women's legal-aid group, then translate to Telugu and Hindi (currently English only).

@@ -1,9 +1,9 @@
 // UI text in English, Telugu and Hindi. Telugu and Hindi were machine-written: have a native speaker review before presenting.
 export type Lang = "en" | "te" | "hi";
 export const LANGS: { id: Lang; label: string }[] = [{ id: "en", label: "English" }, { id: "te", label: "తెలుగు" }, { id: "hi", label: "हिन्दी" }];
-const D: Record<string, [string, string, string]> = {
-  tabMap: ["Map", "మ్యాప్", "नक्शा"], tabSafety: ["Safety", "భద్రత", "सुरक्षा"], tabReport: ["Report", "నివేదిక", "रिपोर्ट"], tabStepUp: ["Step up", "ముందుకు రండి", "आगे आएं"], tabWards: ["Wards", "వార్డులు", "वार्ड"],
-  tagline: ["Safer streets are everyone’s job.", "సురక్షిత వీధులు అందరి బాధ్యత.", "सुरक्षित सड़कें सबकी ज़िम्मेदारी हैं।"],
+const D: Record<string, [string, string?, string?]> = {
+  tabMap: ["Map", "మ్యాప్", "नक्शा"], tabSafety: ["Safety", "భద్రత", "सुरक्षा"], tabReport: ["Report", "నివేదిక", "रिपोर्ट"], tabStepUp: ["Allies", "మిత్రులు", "सहयोगी"], tabWards: ["Wards", "వార్డులు", "वार्ड"],
+  tagline: ["Safer streets for women. A shared responsibility.", "మహిళలకు సురక్షిత వీధులు. అందరి బాధ్యత.", "महिलाओं के लिए सुरक्षित सड़कें। सबकी ज़िम्मेदारी।"],
   openDays: ["Open {d} days. {n} people confirmed this.", "{d} రోజులుగా తెరిచి ఉంది. {n} మంది దీన్ని ధృవీకరించారు.", "{d} दिनों से खुला है। {n} लोगों ने इसकी पुष्टि की।"],
   reopened: [" Reopened after residents said the fix failed.", " మరమ్మతు విఫలమైందని నివాసితులు చెప్పడంతో మళ్లీ తెరిచారు.", " निवासियों ने कहा कि मरम्मत नहीं हुई, इसलिए दोबारा खोला गया।"],
   claimed: ["The ward team says this is fixed. It closes after 3 residents confirm ({y} so far, {n} say no).", "వార్డ్ బృందం దీన్ని సరిచేశామని చెబుతోంది. 3 మంది నివాసితులు ధృవీకరిస్తే ఇది మూసివేయబడుతుంది (ఇప్పటివరకు {y}, కాదన్నవారు {n}).", "वार्ड टीम कहती है कि यह ठीक हो गया है। 3 निवासियों की पुष्टि के बाद यह बंद होगा (अब तक {y}, मना करने वाले {n})।"],
@@ -38,8 +38,20 @@ const D: Record<string, [string, string, string]> = {
   unresolved: ["Unresolved", "పరిష్కారం కానివి", "अनसुलझे"], closedBy: ["Closed by residents", "నివాసితులు మూసినవి", "निवासियों द्वारा बंद"],
   wByOld: ["Wards by oldest open issue", "పాత సమస్య ప్రకారం వార్డులు", "सबसे पुरानी खुली समस्या के अनुसार वार्ड"],
   wardCol: ["Ward", "వార్డు", "वार्ड"], openCol: ["Open", "తెరిచినవి", "खुले"], oldestCol: ["Oldest", "పాతది", "सबसे पुराना"], daysU: ["{d} days", "{d} రోజులు", "{d} दिन"],
+  tabSupport: ["Support", "సహాయం", "सहायता"], allyTitle: ["For allies", "మిత్రుల కోసం", "सहयोगियों के लिए"],
+  roleExp: ["I experienced this", "నాకు ఇలా జరిగింది", "मेरे साथ ऐसा हुआ"], roleWit: ["I witnessed this", "నేను దీన్ని చూశాను", "मैंने यह होते देखा"],
+  kindQ: ["What happened?", "ఏమి జరిగింది?", "क्या हुआ?"], details: ["Details (optional)", "వివరాలు (ఐచ్ఛికం)", "विवरण (वैकल्पिक)"],
+  k_harassment: ["Harassment or catcalling", "వేధింపులు లేదా ఈవ్ టీజింగ్", "उत्पीड़न या फब्तियां"], k_stalking: ["Being followed or stalked", "వెంబడించడం", "पीछा किया जाना"],
+  k_groping: ["Unwanted touching", "అనుమతి లేకుండా తాకడం", "बिना सहमति छूना"], k_transport: ["Unsafe transport", "అసురక్షిత రవాణా", "असुरक्षित परिवहन"],
+  k_lighting: ["Poor lighting", "వెలుతురు లేకపోవడం", "रोशनी की कमी"], k_isolated: ["Isolated area", "నిర్జన ప్రాంతం", "सुनसान इलाका"], k_other: ["Something else", "మరొకటి", "कुछ और"],
+  wf: ["Women-friendly.", "మహిళలకు అనుకూలం.", "महिलाओं के लिए अनुकूल।"], wfLabel: ["Women-run or women-friendly", "మహిళలు నడిపేది లేదా మహిళలకు అనుకూలం", "महिलाओं द्वारा संचालित या महिलाओं के लिए अनुकूल"],
+  tripT: ["Share my trip", "నా ప్రయాణాన్ని పంచుకోండి", "मेरी यात्रा साझा करें"], dest: ["Where are you going?", "ఎక్కడికి వెళ్తున్నారు?", "आप कहाँ जा रहे हैं?"], mins: ["Expected travel time", "ప్రయాణ సమయం (అంచనా)", "अनुमानित यात्रा समय"],
+  startTrip: ["Start trip", "ప్రయాణం ప్రారంభించండి", "यात्रा शुरू करें"], arrived: ["I’ve arrived safely", "నేను సురక్షితంగా చేరుకున్నాను", "मैं सुरक्षित पहुँच गई"],
+  contactsT: ["Trusted contacts", "నమ్మకమైన వ్యక్తులు", "भरोसेमंद संपर्क"], addC: ["Add", "చేర్చండి", "जोड़ें"], phone: ["Phone number", "ఫోన్ నంబర్", "फ़ोन नंबर"],
+  tripNote: ["Works while this page is open. It can’t alert anyone by itself yet, you send the message.", "ఈ పేజీ తెరిచి ఉన్నంతవరకే పనిచేస్తుంది. ఇది ఆటోమేటిక్‌గా ఎవరినీ హెచ్చరించదు, సందేశం మీరే పంపాలి.", "यह पेज खुला रहने तक काम करता है। यह अपने आप किसी को अलर्ट नहीं करता, संदेश आपको भेजना होगा।"],
+  contactNote: ["Saved only on this phone. Never sent to our server.", "ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతుంది. మా సర్వర్‌కు పంపబడదు.", "सिर्फ़ इस फ़ोन में सेव होता है। हमारे सर्वर पर नहीं भेजा जाता।"],
 };
 export function tr(lang: Lang, k: string, v: Record<string, string | number> = {}) {
   const i = lang === "te" ? 1 : lang === "hi" ? 2 : 0;
-  return (D[k]?.[i] ?? D[k]?.[0] ?? k).replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ""));
+  return (D[k]?.[i] || D[k]?.[0] || k).replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ""));
 }
