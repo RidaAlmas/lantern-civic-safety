@@ -2,6 +2,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import LiveMap from "@/components/LiveMap";
 import SafetyTools from "@/components/SafetyTools";
+import AuthBar from "@/components/AuthBar";
+import { authFetch } from "@/lib/supabaseBrowser";
 import Support from "@/components/Support";
 import { AREAS } from "@/lib/store-areas";
 import { Lang, LANGS, tr } from "@/lib/i18n";
@@ -27,14 +29,17 @@ export default function App() {
   const [demo, setDemo] = useState(false);
   const t: T = (k, v) => tr(lang, k, v);
   const load = () => fetch("/api/reports").then((r) => r.json()).then(setRs);
-  const loadSp = () => fetch("/api/spaces?all=1").then((r) => r.json()).then(setSp);
+  const loadSp = () => fetch("/api/spaces").then((r) => r.json()).then(setSp);
   useEffect(() => { load(); loadSp(); fetch("/api/config").then((r) => r.json()).then((j) => setDemo(!!j.demo)).catch(() => {}); try { const l = localStorage.getItem("lang"); if (l === "te" || l === "hi" || l === "en") setLang(l); } catch {} }, []);
   const pick = (l: Lang) => { setLang(l); try { localStorage.setItem("lang", l); } catch {} };
-  const act = async (b: object) => { await fetch("/api/reports", { method: "POST", body: JSON.stringify(b) }); load(); };
+  const [notice, setNotice] = useState("");
+  const act = async (b: object) => { const r = await authFetch("/api/reports", { method: "POST", body: JSON.stringify(b) }); setNotice(r.status === 401 ? "Please sign in with Google to do that." : ""); load(); return r.status; };
   const pub = sp.filter((s) => s.status !== "pending");
   return (
     <Ctx.Provider value={t}>
       <main>
+        <AuthBar />
+        {notice && <div className="card" role="alert">{notice}</div>}
         <div role="group" aria-label="Language" style={{ display: "flex", gap: 8 }}>
           {LANGS.map((l) => <button key={l.id} className={l.id === lang ? "" : "ghost"} style={{ minHeight: 40, padding: "0 14px", borderRadius: 20, fontSize: 14 }} onClick={() => pick(l.id)}>{l.label}</button>)}
         </div>
@@ -50,11 +55,11 @@ export default function App() {
   );
 }
 
-function MapView({ rs, spaces, confirm, act, go }: { rs: R[]; spaces: S[]; confirm: (id: string) => void; act: (b: object) => void; go: (t: string) => void }) {
+function MapView({ rs, spaces, confirm, act, go }: { rs: R[]; spaces: S[]; confirm: (id: string) => void; act: (b: object) => Promise<number>; go: (t: string) => void }) {
   const t = useT();
   const [voted, setVoted] = useState<string[]>([]);
   useEffect(() => { try { setVoted(JSON.parse(localStorage.getItem("voted") || "[]")); } catch {} }, []);
-  const vote = (id: string, works: boolean) => { act({ verify: id, works }); const n = [...voted, id]; setVoted(n); try { localStorage.setItem("voted", JSON.stringify(n)); } catch {} };
+  const vote = async (id: string, works: boolean) => { const st = await act({ verify: id, works }); if (st !== 200) return; const n = [...voted, id]; setVoted(n); try { localStorage.setItem("voted", JSON.stringify(n)); } catch {} };
   const live = rs.filter((r) => r.status !== "closed");
   return (<>
     <h1>Lantern</h1><p>{t("tagline")}</p>
@@ -82,7 +87,7 @@ function Report({ done }: { done: () => void }) {
   const [res, setRes] = useState<{ k: string; gaps?: string[] } | null>(null);
   const send = async () => {
     setBusy(true); setRes(null);
-    const r = await fetch("/api/reports", { method: "POST", body: JSON.stringify({ text, area, anonymous: anon, role, kind }) });
+    const r = await authFetch("/api/reports", { method: "POST", body: JSON.stringify({ text, area, anonymous: anon, role, kind }) });
     const j = await r.json(); setBusy(false);
     if (!j.ok) return setRes({ k: "notSafety" });
     setRes(j.duplicate ? { k: "dup" } : { k: "thanks", gaps: j.ticket?.gaps });
@@ -124,7 +129,7 @@ function StepUp() {
     <h2>{t("suH")}</h2>{[1, 2, 3, 4].map((n) => <div className="card" key={n}><b>{t("g" + n + "t")}</b><p>{t("g" + n)}</p></div>)}</>);
 }
 
-function Wards({ rs, act, demo }: { rs: R[]; act: (b: object) => void; demo: boolean }) {
+function Wards({ rs, act, demo }: { rs: R[]; act: (b: object) => Promise<number>; demo: boolean }) {
   const t = useT();
   const open = rs.filter((r) => r.status !== "closed");
   const closed = rs.filter((r) => r.status === "closed").length;
