@@ -6,3 +6,5 @@ node_modules
 data/*.json
 *.rar
 *.zip
+__pycache__/
+*.pyc
