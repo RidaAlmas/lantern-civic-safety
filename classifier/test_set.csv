@@ -1,0 +1,82 @@
+id,split,language,text,gaps
+1,dev,en,The streetlight near the market has been broken for a week.,lighting_gap
+2,dev,en,It is pitch dark on this lane after 7 pm.,lighting_gap
+3,dev,en,A group of men keep commenting on girls near the bus stop.,surveillance_gap
+4,dev,en,A man followed me from the metro station to my street.,surveillance_gap
+5,dev,en,The road behind the college is empty at night and I feel unsafe.,bystander_vacuum
+6,dev,en,No police patrol ever comes to this stretch.,surveillance_gap
+7,dev,en,"Dark alley with nobody around, and a man was staring at me.",lighting_gap|bystander_vacuum|surveillance_gap
+8,dev,en,There is no CCTV near the girls hostel gate.,surveillance_gap
+9,dev,en,The lights on the footbridge do not work.,lighting_gap
+10,dev,en,Auto drivers tease women waiting at the signal.,surveillance_gap
+11,dev,en,Deserted bus shelter and the bulb is fused.,lighting_gap|bystander_vacuum
+12,dev,en,A bike kept circling me and the rider kept shouting remarks.,surveillance_gap
+13,dev,en,The underpass is isolated and has no lighting at all.,lighting_gap|bystander_vacuum
+14,dev,en,"Street is badly lit and shops close by 8, nobody is around after that.",lighting_gap|bystander_vacuum
+15,dev,en,Someone has been stalking me near my PG.,surveillance_gap
+16,dev,en,Men gather near the tea stall and make comments every evening.,surveillance_gap
+17,dev,en,The footpath is broken and has holes.,
+18,test,en,Both streetlights on our lane are off since Monday.,lighting_gap
+19,test,en,A drunk man harassed two women near the liquor shop.,surveillance_gap
+20,test,en,The park is deserted after sunset.,bystander_vacuum
+21,test,en,No one comes this way after 9 and it is very dark.,lighting_gap|bystander_vacuum
+22,test,en,Constant staring and whistling from the group near the gate.,surveillance_gap
+23,test,en,The CCTV camera outside the ATM is not working.,surveillance_gap
+24,test,en,I was followed by a stranger on a scooter.,surveillance_gap
+25,test,en,The lane is poorly lit and gets creepy at night.,lighting_gap
+26,test,en,Nobody patrols this road.,surveillance_gap
+27,dev,hinglish,Is gali mein light nahi hai,lighting_gap
+28,dev,hinglish,Raat ko yahan bahut andhera rehta hai,lighting_gap
+29,dev,hinglish,Kuch ladke roz yahan ladkiyon ko ghoorte hain,surveillance_gap
+30,dev,hinglish,"Sunsaan road hai, koi nahi dikhta raat mein",bystander_vacuum
+31,dev,hinglish,Ek aadmi mera peecha kar raha tha bus stop se,surveillance_gap
+32,dev,hinglish,Police patrolling bilkul nahi hoti yahan,surveillance_gap
+33,dev,hinglish,Street light kharab hai pichle hafte se,lighting_gap
+34,dev,hinglish,"Andhera aur sunsaan, akele chalne mein darr lagta hai",lighting_gap|bystander_vacuum
+35,dev,hinglish,Auto wale ladkiyon par comment karte hain,surveillance_gap
+36,dev,hinglish,Bulb fuse ho gaya hai gali ka,lighting_gap
+37,dev,hinglish,Yahan koi bhi nahi hota shaam ke baad,bystander_vacuum
+38,dev,hinglish,Kal raat ek bike wala mujhe tang kar raha tha,surveillance_gap
+39,dev,hinglish,"Camera lagao yahan, bahut chhedkhani hoti hai",surveillance_gap
+40,dev,hinglish,Gali mein roshni nahi hai,lighting_gap
+41,dev,hinglish,Market ke peeche andhera hai aur log bhi nahi,lighting_gap|bystander_vacuum
+42,test,hinglish,Raat mein lights band rehti hain,lighting_gap
+43,test,hinglish,Ladke roz ghoor ke dekhte hain,surveillance_gap
+44,test,hinglish,Yeh jagah ekdum sunsaan hai,bystander_vacuum
+45,test,hinglish,Police chowki band rehti hai raat ko,surveillance_gap
+46,test,hinglish,Kuch log pichha karte hain office se ghar tak,surveillance_gap
+47,test,hinglish,Andhere mein ek aadmi ne comment kiya,lighting_gap|surveillance_gap
+48,test,hinglish,Light theek hai lekin koi nahi hota yahan,bystander_vacuum
+49,test,hinglish,Is road pe bahut chedkhani hoti hai,surveillance_gap
+50,test,hinglish,"Bus stop pe lights hain, sab theek hai",
+51,test,hinglish,Footpath toota hua hai,
+52,dev,telugu-roman,Ee road lo lights levu,lighting_gap
+53,dev,telugu-roman,Ikkada chala cheekati ga undi,lighting_gap
+54,dev,telugu-roman,"Ikkada evvaru leru, bhayam ga undi",bystander_vacuum
+55,dev,telugu-roman,Abbayilu vedhistunnaru ikkada,surveillance_gap
+56,dev,telugu-roman,Street light pani cheyyatledu,lighting_gap
+57,dev,telugu-roman,"Raatri anta cheekati, evvaru kanapadaru",lighting_gap|bystander_vacuum
+58,dev,telugu-roman,Police patrolling ikkada ledu,surveillance_gap
+59,dev,telugu-roman,Gali lo bulb poyindi,lighting_gap
+60,dev,telugu-roman,Oka vyakti nannu follow chesadu,surveillance_gap
+61,test,telugu-roman,Ee dari chala nirjanam ga undi,bystander_vacuum
+62,test,telugu-roman,"Light levu, evvaru leru",lighting_gap|bystander_vacuum
+63,test,telugu-roman,Pillalni vedhistunnaru bus stop daggara,surveillance_gap
+64,test,telugu-roman,CCTV camera pani cheyyatledu,surveillance_gap
+65,test,telugu-roman,"Anta cheekati, bhayam ga undi",lighting_gap
+66,test,telugu-roman,"Ee road ki lights unnayi, bagundi",
+67,dev,en,What is the capital of France?,
+68,dev,en,The traffic signal was red for five minutes near the market.,
+69,dev,en,Please comment on my post and like the video.,
+70,dev,en,The festival lights looked beautiful last night.,
+71,dev,en,I love the delight of eating ice cream.,
+72,dev,en,"The police arrested a thief yesterday, it was in the news.",
+73,dev,en,The bus was late by thirty minutes today.,
+74,dev,en,How do I reset my password?,
+75,dev,en,The restaurant food was too spicy.,
+76,dev,en,Dark chocolate is my favourite dessert.,
+77,test,en,The new movie has great reviews.,
+78,test,en,My phone battery drains quickly.,
+79,test,en,"Loved the lighting at the concert, very nice.",
+80,test,en,The ward office is closed on Sundays.,
+81,test,en,Please follow our page for updates.,

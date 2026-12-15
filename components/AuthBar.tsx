@@ -16,6 +16,7 @@ export default function AuthBar() {
   const signIn = () => supabase!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
   const signOut = () => supabase!.auth.signOut();
   return (
+    <>
     <div className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: 12 }}>
       {email ? (<>
         <span style={{ fontSize: 14, overflowWrap: "anywhere" }}>Signed in as {email}</span>
@@ -25,5 +26,7 @@ export default function AuthBar() {
         <button style={{ minHeight: 40, padding: "0 14px", whiteSpace: "nowrap" }} onClick={signIn}>Sign in with Google</button>
       </>)}
     </div>
+    <p style={{ fontSize: 13, margin: 0 }}><a href="/privacy" style={{ color: "var(--accT)" }}>Privacy</a></p>
+    </>
   );
 }
