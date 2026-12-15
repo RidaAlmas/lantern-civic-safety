@@ -3,7 +3,7 @@
 A civic accountability and bystander platform for safer streets, built women-first.
 Women report problems and get support. Authorities are held to account. Bystanders learn how to step up safely.
 
-**Live demo:** _add your Vercel link here_
+**Live demo:** https://lantern-rida.vercel.app/
 
 ## Features
 - **Report:** choose "I experienced this" or "I witnessed this", pick what happened, add details in English, Hindi, Telugu or a mix. Reports can be anonymous.
@@ -53,3 +53,4 @@ In Supabase > Table Editor > `kv`, open the row `spaces` and add an object to th
 
 ## Demo controls
 The ward-team "Mark as fixed" buttons are hidden, and the server refuses them, unless `ALLOW_DEMO_ADMIN=true` is set in Vercel. Turn it on only while demonstrating, then remove it and redeploy.
+
