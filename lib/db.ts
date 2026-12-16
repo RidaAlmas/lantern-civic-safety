@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // Server-only helpers. The secret key never reaches the browser.
 const URL_ = process.env.SUPABASE_URL;
 const SECRET = process.env.SUPABASE_SECRET_KEY;
@@ -33,3 +34,18 @@ export async function getUser(req: Request): Promise<{ id: string; email?: strin
 }
 
 export const isDemo = () => process.env.ALLOW_DEMO_ADMIN === "true";
+
+// Is this signed-in user an admin? (rows in user_roles are created by hand, see supabase/002_moderation.sql)
+export async function isAdmin(userId: string): Promise<boolean> {
+  const rows = await db<any[]>(`user_roles?user_id=eq.${encodeURIComponent(userId)}&role=eq.admin&select=user_id`);
+  return rows.length > 0;
+}
+
+// Rate limiting. The key is a hash of the caller's IP (the raw IP is never stored) plus what they are doing.
+export function ipKey(req: Request, action: string): string {
+  const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+  return action + ":" + createHash("sha256").update(ip).digest("hex").slice(0, 32);
+}
+// true = allowed, false = too many requests in the window
+export const allow = (key: string, limit: number, windowSeconds: number) =>
+  rpc<boolean>("rate_check", { p_key: key, p_limit: limit, p_window: windowSeconds });

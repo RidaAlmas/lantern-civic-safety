@@ -1,5 +1,5 @@
 // Plain-language privacy notice. Set CONTACT_EMAIL, and have it reviewed before relying on it.
-const CONTACT_EMAIL = "ridaalmas94@gmail.com";
+const CONTACT_EMAIL = "your-email@example.com";
 
 export const metadata = { title: "Privacy | Lantern" };
 

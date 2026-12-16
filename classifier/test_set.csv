@@ -80,3 +80,33 @@ id,split,language,text,gaps
 79,test,en,"Loved the lighting at the concert, very nice.",
 80,test,en,The ward office is closed on Sundays.,
 81,test,en,Please follow our page for updates.,
+82,test,en,The street bulb outside my gate has been out for two weeks now,lighting_gap
+83,test,en,"Walking home after tuition is scary, there are barely any shops open and no people at all",bystander_vacuum
+84,test,en,Three guys on a bike whistled at us and laughed as we passed,surveillance_gap
+85,test,en,The lane is fine during the day but after sunset it feels creepy and totally unlit,lighting_gap
+86,test,en,A man sat beside me on the bus and kept touching my arm until I got off,surveillance_gap
+87,test,en,The patrol van used to come here every night but I have not seen it in months,surveillance_gap
+88,test,en,"No issues here, the new lights on this road are really bright",
+89,test,en,There is a protest near the collectorate and people are shouting slogans,
+90,test,en,The area behind the stadium is abandoned and the gate is always locked at night,bystander_vacuum
+91,test,en,I felt followed by a car with tinted windows near the hospital road,surveillance_gap
+92,test,en,There is a power cut in the whole colony tonight and everything is pitch black,lighting_gap
+93,test,en,Please share this post about the charity run,
+94,test,hinglish,Station ke paas wali gali mein raat ko bilkul bhi roshni nahi hoti,lighting_gap
+95,test,hinglish,"Yahan se akele jaana safe nahi hai, ek bhi insaan nazar nahi aata",bystander_vacuum
+96,test,hinglish,Do ladke scooter pe baar baar chakkar laga rahe the aur gande comments pass kar rahe the,surveillance_gap
+97,test,hinglish,Light to hai par ek aadmi roz bus stop pe ghoor ke dekhta hai,surveillance_gap
+98,test,hinglish,Camera toh laga hai lekin kaam nahi karta,surveillance_gap
+99,test,hinglish,"Mohalle mein sab theek hai, lights bhi achhi lagi hain",
+100,test,hinglish,Auto wale ne rasta rok liya aur badtameezi ki,surveillance_gap
+101,test,hinglish,Park ke peeche andhera hai aur koi aata jaata nahi,lighting_gap|bystander_vacuum
+102,test,hinglish,"Aaj ka match bahut accha tha, sab ne comment kiya",
+103,test,telugu-roman,"Ee street lo raatri lights veliganu levu, chala bhayam ga undi",lighting_gap
+104,test,telugu-roman,"Ikkada evaru kanapadaru, chala nirjanam",bystander_vacuum
+105,test,telugu-roman,"Bus stop daggara kurrallu vedhistunnaru, roju ide",surveillance_gap
+106,test,telugu-roman,Ee road lo police ravadam ledu,surveillance_gap
+107,test,telugu-roman,"Chala cheekati ga undi, evaru levu",lighting_gap|bystander_vacuum
+108,test,telugu-roman,Nenu bus lo vellutunte oka atanu nannu follow chesadu,surveillance_gap
+109,test,telugu-roman,"Light bagane undi, kaani oka abbayi pade pade chusthunnadu",surveillance_gap
+110,test,telugu-roman,Ee roju vaathavaranam baagundi,
+111,test,telugu-roman,Street light veliginchatledu,lighting_gap

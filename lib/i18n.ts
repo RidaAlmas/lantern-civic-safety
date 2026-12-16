@@ -19,7 +19,7 @@ const D: Record<string, [string, string?, string?]> = {
   send: ["Send report", "నివేదిక పంపండి", "रिपोर्ट भेजें"], sending: ["Sending…", "పంపుతోంది…", "भेजा जा रहा है…"],
   dup: ["Already reported nearby. Use “I see this too” on the map instead.", "ఇప్పటికే ఇక్కడ నివేదించారు. బదులుగా మ్యాప్‌లో “నేనూ దీన్ని చూశాను” నొక్కండి.", "यहाँ पहले से रिपोर्ट है। इसके बजाय नक्शे पर “मैंने भी यह देखा” दबाएं।"],
   thanks: ["Thank you. {s} Sent to the ward team.", "ధన్యవాదాలు. {s} వార్డ్ బృందానికి పంపబడింది.", "धन्यवाद। {s} वार्ड टीम को भेज दिया गया।"],
-  notSafety: ["This doesn't look like a safety report. Describe lighting, harassment or an isolated street.", "ఇది భద్రతా నివేదికలా లేదు. వెలుతురు, వేధింపులు లేదా నిర్జన వీధి గురించి రాయండి.", "यह सुरक्षा रिपोर्ट जैसी नहीं लगती। रोशनी, उत्पीड़न या सुनसान सड़क के बारे में लिखें।"],
+  notSafety: ["This doesn't look like a safety report. Choose what happened above (you can pick Something else), or describe lighting, harassment or an isolated street.", "ఇది భద్రతా నివేదికలా లేదు. పైన ‘ఏమి జరిగింది?’ నుండి ఎంచుకోండి (‘మరొకటి’ కూడా ఎంచుకోవచ్చు), లేదా వెలుతురు, వేధింపులు లేదా నిర్జన వీధి గురించి రాయండి.", "यह सुरक्षा रिपोर्ट जैसी नहीं लगती। ऊपर ‘क्या हुआ?’ में से चुनें (‘कुछ और’ भी चुन सकते हैं), या रोशनी, उत्पीड़न या सुनसान सड़क के बारे में लिखें।"],
   sSub: ["Help when you want it. Harassment is never your fault.", "కావాలనుకున్నప్పుడు సహాయం. వేధింపులు ఎప్పుడూ మీ తప్పు కాదు.", "जब चाहें तब मदद। उत्पीड़न कभी आपकी गलती नहीं है।"],
   call112: ["Call 112 emergency", "అత్యవసర 112కు కాల్ చేయండి", "आपातकालीन 112 पर कॉल करें"], call181: ["Call 181 women’s helpline", "మహిళా హెల్ప్‌లైన్ 181కు కాల్ చేయండి", "महिला हेल्पलाइन 181 पर कॉल करें"],
   spaces: ["Safe spaces", "సురక్షిత స్థలాలు", "सुरक्षित स्थान"], spacesSub: ["Places to wait, charge your phone or ask for help.", "వేచి ఉండటానికి, ఫోన్ ఛార్జ్ చేసుకోవడానికి లేదా సహాయం అడగడానికి స్థలాలు.", "इंतज़ार करने, फ़ोन चार्ज करने या मदद मांगने की जगहें।"],
@@ -52,6 +52,9 @@ const D: Record<string, [string, string?, string?]> = {
   contactNote: ["Saved only on this phone. Never sent to our server.", "ఈ ఫోన్‌లో మాత్రమే సేవ్ అవుతుంది. మా సర్వర్‌కు పంపబడదు.", "सिर्फ़ इस फ़ोन में सेव होता है। हमारे सर्वर पर नहीं भेजा जाता।"],
   noSpaces: ["No verified safe spaces listed yet."],
   spacesRule: ["Only places checked by Lantern or partner organisations are listed."],
+  pendingMsg: ["Thank you. Your report will appear on the map after a quick check.", "ధన్యవాదాలు. త్వరిత పరిశీలన తర్వాత మీ నివేదిక మ్యాప్‌లో కనిపిస్తుంది.", "धन्यवाद। एक जाँच के बाद आपकी रिपोर्ट नक्शे पर दिखेगी।"],
+  tooMany: ["Too many requests. Please try again in a while.", "చాలా అభ్యర్థనలు. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.", "बहुत ज़्यादा अनुरोध। कुछ देर बाद फिर कोशिश करें।"],
+  tabReview: ["Review"],
 };
 export function tr(lang: Lang, k: string, v: Record<string, string | number> = {}) {
   const i = lang === "te" ? 1 : lang === "hi" ? 2 : 0;

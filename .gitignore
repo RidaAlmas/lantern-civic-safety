@@ -6,5 +6,4 @@ node_modules
 data/*.json
 *.rar
 *.zip
-__pycache__/
-*.pyc
+classifier/python_predictions.json

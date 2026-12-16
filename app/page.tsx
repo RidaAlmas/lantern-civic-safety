@@ -3,7 +3,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import LiveMap from "@/components/LiveMap";
 import SafetyTools from "@/components/SafetyTools";
 import AuthBar from "@/components/AuthBar";
-import { authFetch } from "@/lib/supabaseBrowser";
+import { authFetch, supabase } from "@/lib/supabaseBrowser";
+import ReviewQueue from "@/components/ReviewQueue";
 import Support from "@/components/Support";
 import { AREAS } from "@/lib/store-areas";
 import { Lang, LANGS, tr } from "@/lib/i18n";
@@ -27,13 +28,21 @@ export default function App() {
   const [rs, setRs] = useState<R[]>([]);
   const [sp, setSp] = useState<S[]>([]);
   const [demo, setDemo] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!supabase) return;
+    const check = async () => { try { const r = await authFetch("/api/me"); const j = await r.json(); setAdmin(!!j.admin); } catch { setAdmin(false); } };
+    check();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => { check(); });
+    return () => sub.subscription.unsubscribe();
+  }, []);
   const t: T = (k, v) => tr(lang, k, v);
   const load = () => fetch("/api/reports").then((r) => r.json()).then(setRs);
   const loadSp = () => fetch("/api/spaces").then((r) => r.json()).then(setSp);
   useEffect(() => { load(); loadSp(); fetch("/api/config").then((r) => r.json()).then((j) => setDemo(!!j.demo)).catch(() => {}); try { const l = localStorage.getItem("lang"); if (l === "te" || l === "hi" || l === "en") setLang(l); } catch {} }, []);
   const pick = (l: Lang) => { setLang(l); try { localStorage.setItem("lang", l); } catch {} };
   const [notice, setNotice] = useState("");
-  const act = async (b: object) => { const r = await authFetch("/api/reports", { method: "POST", body: JSON.stringify(b) }); setNotice(r.status === 401 ? "Please sign in with Google to do that." : ""); load(); return r.status; };
+  const act = async (b: object) => { const r = await authFetch("/api/reports", { method: "POST", body: JSON.stringify(b) }); setNotice(r.status === 401 ? "Please sign in with Google to do that." : r.status === 429 ? "Too many requests. Please try again in a while." : ""); load(); return r.status; };
   const pub = sp.filter((s) => s.status !== "pending");
   return (
     <Ctx.Provider value={t}>
@@ -48,8 +57,9 @@ export default function App() {
         {tab === "Report" && <Report done={load} />}
         {tab === "Support" && <Support t={t} go={setTab} />}
         {tab === "Step up" && <StepUp />}
+        {tab === "Review" && admin && <ReviewQueue />}
         {tab === "Wards" && <Wards rs={rs} act={act} demo={demo} />}
-        <nav><div>{TABS.map(([id, k]) => <button key={id} className={id === tab ? "on" : ""} onClick={() => setTab(id)}>{t(k)}</button>)}</div></nav>
+        <nav><div>{[...TABS, ...(admin ? ([["Review", "tabReview"]] as [string, string][]) : [])].map(([id, k]) => <button key={id} className={id === tab ? "on" : ""} onClick={() => setTab(id)}>{t(k)}</button>)}</div></nav>
       </main>
     </Ctx.Provider>
   );
@@ -89,8 +99,9 @@ function Report({ done }: { done: () => void }) {
     setBusy(true); setRes(null);
     const r = await authFetch("/api/reports", { method: "POST", body: JSON.stringify({ text, area, anonymous: anon, role, kind }) });
     const j = await r.json(); setBusy(false);
+    if (r.status === 429) return setRes({ k: "tooMany" });
     if (!j.ok) return setRes({ k: "notSafety" });
-    setRes(j.duplicate ? { k: "dup" } : { k: "thanks", gaps: j.ticket?.gaps });
+    setRes(j.duplicate ? { k: "dup" } : j.pending ? { k: "pendingMsg" } : { k: "thanks", gaps: j.ticket?.gaps });
     setText(""); setKind(""); done();
   };
   return (<>
