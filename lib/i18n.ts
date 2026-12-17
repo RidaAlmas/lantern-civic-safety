@@ -54,6 +54,7 @@ const D: Record<string, [string, string?, string?]> = {
   spacesRule: ["Only places checked by Lantern or partner organisations are listed."],
   pendingMsg: ["Thank you. Your report will appear on the map after a quick check.", "ధన్యవాదాలు. త్వరిత పరిశీలన తర్వాత మీ నివేదిక మ్యాప్‌లో కనిపిస్తుంది.", "धन्यवाद। एक जाँच के बाद आपकी रिपोर्ट नक्शे पर दिखेगी।"],
   tooMany: ["Too many requests. Please try again in a while.", "చాలా అభ్యర్థనలు. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.", "बहुत ज़्यादा अनुरोध। कुछ देर बाद फिर कोशिश करें।"],
+  serverErr: ["Something went wrong on our side. Please try again in a moment.", "మా వైపు ఏదో తప్పు జరిగింది. కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.", "हमारी तरफ़ से कुछ गड़बड़ हुई। कृपया थोड़ी देर बाद फिर कोशिश करें।"],
   tabReview: ["Review"],
 };
 export function tr(lang: Lang, k: string, v: Record<string, string | number> = {}) {
